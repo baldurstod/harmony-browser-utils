@@ -451,7 +451,18 @@ function setTimeoutPromise(timeout, signal) {
 
 var optionsManagerCSS = ":host {\r\n\tposition: absolute;\r\n\twidth: 100%;\r\n\theight: 100%;\r\n\toverflow: auto;\r\n\tz-index: 10000;\r\n\tdisplay: flex;\r\n\talign-items: center;\r\n\tjustify-content: center;\r\n\ttop: 0px;\r\n\tleft: 0px;\r\n}\r\n\r\n#options-manager-inner {\r\n\tposition: relative;\r\n\t/*background-color: rgba(255, 255, 255, 1.0);*/\r\n\tbackground-color: var(--theme-popup-bg-color);\r\n\tcolor: var(--main-text-color-dark2);\r\n\tpadding: 10px;\r\n\toverflow: hidden;\r\n\tmax-height: 70%;\r\n\tmax-width: 75%;\r\n\tdisplay: flex;\r\n\tflex-direction: column;\r\n\topacity: 0.9;\r\n}\r\n\r\n#options-manager-inner h1 {\r\n\ttext-transform: capitalize;\r\n\ttext-align: center;\r\n}\r\n\r\n#options-manager-inner-filter {\r\n\twidth: 100%;\r\n}\r\n\r\n.options-manager-button {\r\n\tcursor: pointer;\r\n\twhite-space: nowrap;\r\n\ttext-transform: capitalize;\r\n}\r\n\r\n#options-manager-inner table {\r\n\ttext-align: left;\r\n\toverflow: hidden auto;\r\n\tdisplay: block;\r\n\theight: 100%;\r\n}\r\n\r\n#options-manager-inner thead {\r\n\tposition: sticky;\r\n\t/*display: block;*/\r\n\ttop: 0px;\r\n\tbackground-color: var(--theme-popup-bg-color);\r\n}\r\n\r\n#options-manager-inner thead th {\r\n\tposition: sticky;\r\n\ttop: 0px;\r\n\tbackground-color: var(--theme-popup-bg-color);\r\n}\r\n\r\n#options-manager-inner th {\r\n\ttext-transform: capitalize;\r\n}\r\n\r\n#options-manager-inner th button,\r\n#options-manager-inner td button {\r\n\twidth: 100%;\r\n}\r\n\r\n#options-manager-title {\r\n\tcursor: move;\r\n}\r\n\r\n[draggable=true] {\r\n\tcursor: move;\r\n}\r\n\r\n[draggable=true] * {\r\n\tcursor: initial;\r\n}\r\n\r\n#options-manager-outer kbd {\r\n\tbackground-color: #eee;\r\n\tborder-radius: 0.25rem;\r\n\tborder: 0.1rem solid #b4b4b4;\r\n\tbox-shadow: 0 0.06rem 0.06rem rgba(0, 0, 0, .2), 0 0.1rem 0 0 rgba(255, 255, 255, .7) inset;\r\n\tcolor: #333;\r\n\tdisplay: inline-block;\r\n\tline-height: 1;\r\n\tpadding: 0.15rem;\r\n\twhite-space: nowrap;\r\n\tfont-weight: 1000;\r\n\tfont-size: 1.3rem;\r\n}\r\n\r\n.copy-button * {\r\n\tcursor: pointer;\r\n}\r\n\r\n.flash-ok {\r\n\tanimation-name: flashOk;\r\n\tanimation-duration: 1.5s;\r\n}\r\n\r\n.flash-error {\r\n\tanimation-name: flashError;\r\n\tanimation-duration: 1.5s;\r\n}\r\n\r\n@keyframes flashOk {\r\n\t0% {\r\n\t\tcolor: #189c1e;\r\n\t}\r\n\r\n\t100% {\r\n\t\tcolor: unset;\r\n\t}\r\n}\r\n\r\n@keyframes flashError {\r\n\t0% {\r\n\t\tcolor: #a32a15;\r\n\t}\r\n\r\n\t100% {\r\n\t\tcolor: unset;\r\n\t}\r\n}\r\n";
 
-const OptionsManagerEvents = new EventTarget();
+class OptionsManagerEvents {
+    static #eventTarget = new EventTarget();
+    static addEventListener(type, callback, options) {
+        this.#eventTarget.addEventListener(type, callback, options);
+    }
+    static dispatchEvent(type, options) {
+        return this.#eventTarget.dispatchEvent(new CustomEvent(type, options));
+    }
+    static removeEventListener(type, callback, options) {
+        this.#eventTarget.removeEventListener(type, callback, options);
+    }
+}
 class OptionsManager {
     static #defaultValues = new Map();
     static #currentValues = new Map();
@@ -649,14 +660,14 @@ class OptionsManager {
             return;
         }
         const context = option.context;
-        OptionsManagerEvents.dispatchEvent(new CustomEvent(name, { detail: { name: name, value: value, context: context } }));
+        OptionsManagerEvents.dispatchEvent(name, { detail: { name, value, context } });
         let lastIndex = name.lastIndexOf('.');
         while (lastIndex != -1) {
             const wildCardName = name.slice(0, lastIndex);
-            OptionsManagerEvents.dispatchEvent(new CustomEvent(wildCardName + '.*', { detail: { name: name, value: value, context: context } }));
+            OptionsManagerEvents.dispatchEvent(wildCardName + '.*', { detail: { name, value, context, wildcard: name.slice(lastIndex + 1) } });
             lastIndex = name.lastIndexOf('.', lastIndex - 1);
         }
-        OptionsManagerEvents.dispatchEvent(new CustomEvent('*', { detail: { name: name, value: value, context: context } }));
+        OptionsManagerEvents.dispatchEvent('*', { detail: { name, value, context } });
     }
     static getItem(name) {
         try {

@@ -140,10 +140,20 @@ export declare class OptionsManager {
 export declare type OptionsManagerEvent<T extends OptionValue> = {
     name: string;
     value: T;
+    wildcard?: string;
     context?: string;
 };
 
-export declare const OptionsManagerEvents: EventTarget;
+export declare interface OptionsManagerEventInit<T = any> extends EventInit {
+    detail: T;
+}
+
+export declare class OptionsManagerEvents {
+    #private;
+    static addEventListener(type: string, callback: (evt: CustomEvent<OptionsManagerEvent<OptionValue>>) => void, options?: AddEventListenerOptions | boolean): void;
+    static dispatchEvent<T>(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean;
+    static removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void;
+}
 
 declare type OptionsManagerInitParams = {
     url?: string;

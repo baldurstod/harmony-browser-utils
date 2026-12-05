@@ -12,11 +12,32 @@ export type OptionMap = { [key: string]: OptionValue };
 export type SubOption = Record<string, Option>;
 export type OptionJSON = { name: string, editable: boolean, type: string, default?: string, datalist?: DatalistElement[], context?: string, protected?: boolean };
 
-export const OptionsManagerEvents = new EventTarget();
+// Same as CustomEventInit with required detail
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface OptionsManagerEventInit<T = any> extends EventInit {
+	detail: T;
+}
+
+export class OptionsManagerEvents {
+	static readonly #eventTarget = new EventTarget();
+
+	static addEventListener(type: string, callback: (evt: CustomEvent<OptionsManagerEvent<OptionValue>>) => void, options?: AddEventListenerOptions | boolean): void {
+		this.#eventTarget.addEventListener(type, callback as (evt: Event) => void, options);
+	}
+
+	static dispatchEvent<T>(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean {
+		return this.#eventTarget.dispatchEvent(new CustomEvent<OptionsManagerEvent<OptionValue>>(type, options));
+	}
+
+	static removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void {
+		this.#eventTarget.removeEventListener(type, callback, options);
+	}
+}
 
 export type OptionsManagerEvent<T extends OptionValue> = {
 	name: string;
 	value: T;
+	wildcard?: string;
 	context?: string;
 }
 
@@ -233,15 +254,15 @@ export class OptionsManager {
 			return;
 		}
 		const context = option.context;
-		OptionsManagerEvents.dispatchEvent(new CustomEvent<OptionsManagerEvent<OptionValue>>(name, { detail: { name: name, value: value, context: context } }));
+		OptionsManagerEvents.dispatchEvent(name, { detail: { name, value, context } });
 		let lastIndex = name.lastIndexOf('.');
 		while (lastIndex != -1) {
 			const wildCardName = name.slice(0, lastIndex);
-			OptionsManagerEvents.dispatchEvent(new CustomEvent<OptionsManagerEvent<OptionValue>>(wildCardName + '.*', { detail: { name: name, value: value, context: context } }));
+			OptionsManagerEvents.dispatchEvent(wildCardName + '.*', { detail: { name, value, context, wildcard: name.slice(lastIndex + 1) } });
 			lastIndex = name.lastIndexOf('.', lastIndex - 1);
 		}
 
-		OptionsManagerEvents.dispatchEvent(new CustomEvent<OptionsManagerEvent<OptionValue>>('*', { detail: { name: name, value: value, context: context } }));
+		OptionsManagerEvents.dispatchEvent('*', { detail: { name, value, context } });
 	}
 
 	static getItem(name: string): OptionValue {
