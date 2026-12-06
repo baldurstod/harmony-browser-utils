@@ -211,6 +211,7 @@ export declare class ShortcutHandler {
     static setShortcut(contextName: string, name: string, shortcut: string): void;
     static addShortcut(contextName: string, name: string, shortcut: string): void;
     static addEventListener(type: string, callback: (evt: CustomEvent<KeyboardEvent>) => void, options?: AddEventListenerOptions | boolean): void;
+    static removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void;
 }
 
 export declare abstract class SinglePageApplication {

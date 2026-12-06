@@ -47,7 +47,7 @@ const WINDOW_CONTEXT = 'window';
 
 export class ShortcutHandler {
 	static #shortcuts = new Map<string, Set<Shortcut>>();
-	static #eventTarget = new EventTarget();
+	static readonly #eventTarget = new EventTarget();
 	// List of activated key codes. See https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_code_values
 	static #keyboardCodeState = new Map<string, boolean>();
 	// List of activated keys. See https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values
@@ -151,5 +151,9 @@ export class ShortcutHandler {
 
 	static addEventListener(type: string, callback: (evt: CustomEvent<KeyboardEvent>) => void, options?: AddEventListenerOptions | boolean): void {
 		this.#eventTarget.addEventListener(type, callback as EventListener, options);
+	}
+
+	static removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void {
+		this.#eventTarget.removeEventListener(type, callback, options);
 	}
 }

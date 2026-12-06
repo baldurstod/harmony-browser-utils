@@ -8185,6 +8185,9 @@ class ShortcutHandler {
     static addEventListener(type, callback, options) {
         this.#eventTarget.addEventListener(type, callback, options);
     }
+    static removeEventListener(type, callback, options) {
+        this.#eventTarget.removeEventListener(type, callback, options);
+    }
 }
 
 class Page {
