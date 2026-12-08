@@ -160,7 +160,7 @@ export declare interface OptionsManagerEventInit<T = any> extends EventInit {
 export declare class OptionsManagerEvents {
     #private;
     static addEventListener(type: string, callback: (evt: CustomEvent<OptionsManagerEvent<OptionValue>>) => void, options?: AddEventListenerOptions | boolean): void;
-    static dispatchEvent<T>(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean;
+    static dispatchEvent(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean;
     static removeEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void;
 }
 

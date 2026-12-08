@@ -25,7 +25,7 @@ export class OptionsManagerEvents {
 		this.#eventTarget.addEventListener(type, callback as (evt: Event) => void, options);
 	}
 
-	static dispatchEvent<T>(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean {
+	static dispatchEvent(type: string, options?: OptionsManagerEventInit<OptionsManagerEvent<OptionValue>>): boolean {
 		return this.#eventTarget.dispatchEvent(new CustomEvent<OptionsManagerEvent<OptionValue>>(type, options));
 	}
 
