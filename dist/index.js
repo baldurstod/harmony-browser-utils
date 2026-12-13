@@ -1201,9 +1201,13 @@ class ShortcutHandler {
             for (const [name, shortcuts] of this.#shortcuts) {
                 for (const shortcut of shortcuts) {
                     if (shortcut.match(context, event)) {
-                        this.#eventTarget.dispatchEvent(new CustomEvent(name, { detail: event }));
-                        event.preventDefault();
-                        event.stopPropagation();
+                        const evt = new CustomEvent(name, { detail: event, cancelable: true });
+                        this.#eventTarget.dispatchEvent(evt);
+                        // If the custom event was prevented, stop propagation of the keydown event and prevent it's default
+                        if (evt.defaultPrevented) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
                     }
                 }
             }
