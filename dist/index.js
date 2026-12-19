@@ -1296,14 +1296,14 @@ class SinglePageApplication {
     #pages = new Map();
     #activePage;
     constructor() {
-        addEventListener('popstate', () => { void this.#handleLocation(); });
+        addEventListener('popstate', () => { void this.handleLocation(); });
     }
     async init(pages) {
         if (pages) {
             this.addPages(pages);
         }
         await this.initApplication();
-        await this.#handleLocation();
+        await this.handleLocation();
     }
     /**
      * Add several pages
@@ -1341,18 +1341,18 @@ class SinglePageApplication {
         }
         const url = '/' + path;
         history[replaceSate ? 'replaceState' : 'pushState']({}, '', url);
-        await this.#handleLocation();
+        await this.handleLocation();
     }
-    async #handleLocation() {
+    async handleLocation() {
         const pathname = document.location.pathname.toLowerCase().replace(/^\/*/, '');
         for (const [path, page] of this.#pages) {
             if (path === pathname) {
-                await this.#activatePage(page);
+                await this.activatePage(page);
                 return;
             }
         }
     }
-    async #activatePage(page) {
+    async activatePage(page) {
         if (this.#activePage) {
             hide(this.#activePage.htmlElement);
             await this.#activePage.deactivated();

@@ -11,7 +11,7 @@ export abstract class SinglePageApplication {
 	abstract htmlElement: HTMLElement | ShadowRoot;
 
 	constructor() {
-		addEventListener('popstate', () => { void this.#handleLocation() });
+		addEventListener('popstate', () => { void this.handleLocation() });
 	}
 
 	async init(pages?: Page[]): Promise<void> {
@@ -19,7 +19,7 @@ export abstract class SinglePageApplication {
 			this.addPages(pages);
 		}
 		await this.initApplication();
-		await this.#handleLocation();
+		await this.handleLocation();
 	}
 
 	/**
@@ -67,21 +67,21 @@ export abstract class SinglePageApplication {
 
 		const url = '/' + path;
 		history[replaceSate ? 'replaceState' : 'pushState']({}, '', url);
-		await this.#handleLocation();
+		await this.handleLocation();
 	}
 
-	async #handleLocation(): Promise<void> {
+	protected async handleLocation(): Promise<void> {
 		const pathname = document.location.pathname.toLowerCase().replace(/^\/*/, '');
 
 		for (const [path, page] of this.#pages) {
 			if (path === pathname) {
-				await this.#activatePage(page);
+				await this.activatePage(page);
 				return;
 			}
 		}
 	}
 
-	async #activatePage(page: Page): Promise<void> {
+	protected async activatePage(page: Page): Promise<void> {
 		if (this.#activePage) {
 			hide(this.#activePage.htmlElement);
 			await this.#activePage.deactivated();

@@ -247,6 +247,8 @@ export declare abstract class SinglePageApplication {
     abstract initApplication(): Promise<void>;
     abstract pageActivated(): void;
     navigateTo(path: string, replaceSate?: boolean): Promise<void>;
+    protected handleLocation(): Promise<void>;
+    protected activatePage(page: Page): Promise<void>;
 }
 
 export declare type StorageFilter = {
