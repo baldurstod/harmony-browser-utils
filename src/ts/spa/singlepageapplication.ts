@@ -81,7 +81,7 @@ export abstract class SinglePageApplication {
 		}
 	}
 
-	protected async activatePage(page: Page): Promise<void> {
+	protected async activatePage<T = any>(page: Page<T>, params?: T): Promise<void> {
 		if (this.#activePage) {
 			hide(this.#activePage.htmlElement);
 			await this.#activePage.deactivated();
@@ -89,6 +89,6 @@ export abstract class SinglePageApplication {
 
 		this.#activePage = page;
 		show(page.htmlElement);
-		await page.activated();
+		await page.activated(params);
 	}
 }

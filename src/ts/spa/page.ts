@@ -1,5 +1,5 @@
 
-export abstract class Page {
+export abstract class Page<T = any> {
 	readonly path: string;
 	abstract htmlElement: HTMLElement | ShadowRoot;
 
@@ -7,6 +7,6 @@ export abstract class Page {
 		this.path = path;
 	}
 
-	abstract activated(): Promise<void>;
+	abstract activated(params?: T): Promise<void>;
 	abstract deactivated(): Promise<void>;
 }

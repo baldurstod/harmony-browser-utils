@@ -8264,14 +8264,14 @@ class SinglePageApplication {
             }
         }
     }
-    async activatePage(page) {
+    async activatePage(page, params) {
         if (this.#activePage) {
             hide(this.#activePage.htmlElement);
             await this.#activePage.deactivated();
         }
         this.#activePage = page;
         show(page.htmlElement);
-        await page.activated();
+        await page.activated(params);
     }
 }
 

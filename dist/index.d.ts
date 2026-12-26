@@ -171,11 +171,11 @@ declare type OptionsManagerInitParams = {
 
 export declare type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[];
 
-export declare abstract class Page {
+export declare abstract class Page<T = any> {
     readonly path: string;
     abstract htmlElement: HTMLElement | ShadowRoot;
     constructor(path: string);
-    abstract activated(): Promise<void>;
+    abstract activated(params?: T): Promise<void>;
     abstract deactivated(): Promise<void>;
 }
 
@@ -248,7 +248,7 @@ export declare abstract class SinglePageApplication {
     abstract pageActivated(): void;
     navigateTo(path: string, replaceSate?: boolean): Promise<void>;
     protected handleLocation(): Promise<void>;
-    protected activatePage(page: Page): Promise<void>;
+    protected activatePage<T = any>(page: Page<T>, params?: T): Promise<void>;
 }
 
 export declare type StorageFilter = {
