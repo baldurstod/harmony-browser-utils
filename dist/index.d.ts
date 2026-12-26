@@ -169,7 +169,7 @@ declare type OptionsManagerInitParams = {
     json?: JSONObject;
 };
 
-export declare type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[];
+export declare type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[] | number[] | string[];
 
 export declare abstract class Page<T = any> {
     readonly path: string;
