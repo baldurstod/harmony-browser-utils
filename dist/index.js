@@ -317,6 +317,95 @@ function runCopy() {
 }
 
 /**
+ * Map2 holds a key-key-value triplet using an underlying Map
+ * Any value can be used as either keys or value
+ */
+class Map2 {
+    #map = new Map();
+    clear() {
+        this.#map.clear();
+    }
+    delete(key1, key2) {
+        return this.#map.get(key1)?.delete(key2) ?? false;
+    }
+    forEach(callbackfn, thisArg) {
+        this.#map.forEach((value, key1) => {
+            value.forEach((value, key2) => callbackfn.call(thisArg, value, key1, key2, this));
+        });
+    }
+    get(key1, key2) {
+        return this.#map.get(key1)?.get(key2);
+    }
+    getMap() {
+        return this.#map;
+    }
+    getSubMap(key1) {
+        return this.#map.get(key1);
+    }
+    has(key1, key2) {
+        return this.#map.get(key1)?.has(key2) ?? false;
+    }
+    set(key1, key2, value) {
+        if (!this.#map.has(key1)) {
+            this.#map.set(key1, new Map());
+        }
+        this.#map.get(key1).set(key2, value);
+        return this;
+    }
+    get size() {
+        let size = 0;
+        for (const [, m] of this.#map) {
+            size += m.size;
+        }
+        return size;
+    }
+    [Symbol.iterator] = () => {
+        const iterator1 = this.#map.entries();
+        let iterator2 = null;
+        let current1;
+        const next = () => {
+            if (iterator2 == null) {
+                current1 = iterator1.next();
+                if (current1.done) {
+                    return { done: true };
+                }
+                iterator2 = current1.value[1].entries();
+            }
+            const current2 = iterator2.next();
+            if (current2.done) {
+                iterator2 = null;
+                return next();
+            }
+            return { value: [current1.value[0], current2.value[0], current2.value[1]], done: false };
+        };
+        return {
+            next: next,
+            [Symbol.iterator]() {
+                return this;
+            },
+        };
+    };
+}
+
+let messages;
+function messageOnce(level, message, max) {
+    if (!messages) {
+        messages = new Map2();
+    }
+    if (!messages.has(level, message)) {
+        messages.set(level, message, 0);
+    }
+    const newCount = messages.get(level, message) + 1;
+    messages.set(level, message, newCount);
+    if (newCount <= max) {
+        console[level](message);
+    }
+}
+function errorOnce(message, max = 1) {
+    messageOnce('error', message, max);
+}
+
+/**
  * Set2 holds a key-key pair using an underlying Set
  * Any value can be used as either keys
  */
@@ -540,13 +629,13 @@ class OptionsManager {
             return;
         }
         const name = option.name.toLowerCase();
-        const type = option.type;
+        const type = option.type /*TODO; check value*/;
         const defaultValue = option.default;
         const datalist = option.datalist;
         const editable = option.editable;
         const context = option.context;
         const protec = option.protected;
-        const dv = this.#defaultValues.get(name) || { name: '', editable: true, type: '' };
+        const dv = this.#defaultValues.get(name) || { name: '', editable: true, type: 'string' };
         this.#defaultValues.set(name, dv);
         dv.name = name;
         if (type !== undefined) {
@@ -857,7 +946,7 @@ class OptionsManager {
         return htmlRow;
     }
     static #populateMapOptionRow(option) {
-        const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan="3">${option.name}</td>` });
+        const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan='3'>${option.name}</td>` });
         const userValue = this.getItem(option.name);
         if (userValue && typeof userValue === 'object') {
             for (const key in userValue) {
@@ -975,14 +1064,16 @@ class OptionsManager {
                     }
                 });
                 break;
-            case 'object':
-                htmlElement = createElement('input', {
-                    value: JSON.stringify(value),
-                    events: {
-                        change: (event) => { this.setItem(optionName, JSON.parse(event.target.value)); showHideResetButton(); }
-                    }
-                });
-                break;
+            /*
+        case 'object':
+            htmlElement = createElement('input', {
+                value: JSON.stringify(value),
+                events: {
+                    change: (event: Event) => { this.setItem(optionName, JSON.parse((event.target as HTMLInputElement).value) as OptionValue); showHideResetButton(); }
+                }
+            });
+            break;
+            */
             case 'boolean':
                 htmlElement = createElement('input', {
                     type: 'checkbox',
@@ -1087,6 +1178,7 @@ class OptionsManager {
             case 'string':
             case 'color':
             default:
+                errorOnce('Unsupported option type: ' + option.type);
                 htmlElement = createElement('input', {
                     value: value,
                     events: {

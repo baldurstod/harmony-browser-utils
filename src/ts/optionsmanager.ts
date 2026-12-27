@@ -1,13 +1,15 @@
 import { vec2 } from 'gl-matrix';
 import { contentCopySVG } from 'harmony-svg';
-import { JSONObject } from 'harmony-types';
+import { JSONArray, JSONObject } from 'harmony-types';
 import { I18n, createElement, createShadowRoot, hide, show } from 'harmony-ui';
-import { setTimeoutPromise } from 'harmony-utils';
+import { errorOnce, setTimeoutPromise } from 'harmony-utils';
 import optionsManagerCSS from '../css/optionsmanager.css';
 
+export type OptionsManagerOptionType = 'array' | 'boolean' | 'color' | 'integer' | 'json' | 'list' | 'map' | 'number' | 'range' | 'shortcut' | 'string' | 'ternary' | 'vec2' | 'vec3';
+
 export type DatalistElement = string | number | [string, string];
-export type Option = { name: string, editable: boolean, type: string, defaultValue?: string, datalist?: DatalistElement[], context?: string, protected?: boolean };
-export type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[] | number[] | string[];
+export type Option = { name: string, editable: boolean, type: OptionsManagerOptionType, defaultValue?: string, datalist?: DatalistElement[], context?: string, protected?: boolean };
+export type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[] | number[] | string[] | JSONObject | JSONArray;
 export type OptionMap = { [key: string]: OptionValue };
 export type SubOption = Record<string, Option>;
 export type OptionJSON = { name: string, editable: boolean, type: string, default?: string, datalist?: DatalistElement[], context?: string, protected?: boolean };
@@ -62,7 +64,6 @@ export class OptionsManager {
 	static logException = false;
 
 	static {
-
 		this.#defaultValues[Symbol.iterator] = function* (): MapIterator<[string, Option]> {
 			yield* [...this.entries()].sort(
 				(a, b) => { return a[0] < b[0] ? -1 : 1; }
@@ -132,13 +133,13 @@ export class OptionsManager {
 		if (!option) { return; }
 		const name = option.name.toLowerCase();
 
-		const type = option.type;
+		const type = option.type as OptionsManagerOptionType/*TODO; check value*/;
 		const defaultValue = option.default;
 		const datalist = option.datalist;
 		const editable = option.editable;
 		const context = option.context;
 		const protec = option.protected;
-		const dv: Option = this.#defaultValues.get(name) || { name: '', editable: true, type: '' };
+		const dv: Option = this.#defaultValues.get(name) || { name: '', editable: true, type: 'string' };
 		this.#defaultValues.set(name, dv);
 		dv.name = name;
 		if (type !== undefined) {
@@ -475,7 +476,7 @@ export class OptionsManager {
 	}
 
 	static #populateMapOptionRow(option: Option): HTMLElement {
-		const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan="3">${option.name}</td>` });
+		const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan='3'>${option.name}</td>` });
 
 		const userValue = this.getItem(option.name);
 		if (userValue && typeof userValue === 'object') {
@@ -610,14 +611,16 @@ export class OptionsManager {
 					}
 				});
 				break;
-			case 'object':
-				htmlElement = createElement('input', {
-					value: JSON.stringify(value),
-					events: {
-						change: (event: Event) => { this.setItem(optionName, JSON.parse((event.target as HTMLInputElement).value) as OptionValue); showHideResetButton(); }
-					}
-				});
-				break;
+			/*
+		case 'object':
+			htmlElement = createElement('input', {
+				value: JSON.stringify(value),
+				events: {
+					change: (event: Event) => { this.setItem(optionName, JSON.parse((event.target as HTMLInputElement).value) as OptionValue); showHideResetButton(); }
+				}
+			});
+			break;
+			*/
 			case 'boolean':
 				htmlElement = createElement('input', {
 					type: 'checkbox',
@@ -722,6 +725,7 @@ export class OptionsManager {
 			case 'string':
 			case 'color':
 			default:
+				errorOnce('Unsupported option type: ' + option.type);
 				htmlElement = createElement('input', {
 					value: value as string,
 					events: {

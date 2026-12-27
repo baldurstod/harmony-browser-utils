@@ -1,4 +1,5 @@
 import { HarmonyPanel } from 'harmony-ui';
+import { JSONArray } from 'harmony-types';
 import { JSONObject } from 'harmony-types';
 import { Second } from 'harmony-types';
 import { vec2 } from 'gl-matrix';
@@ -103,7 +104,7 @@ export declare enum NotificationType {
 declare type Option_2 = {
     name: string;
     editable: boolean;
-    type: string;
+    type: OptionsManagerOptionType;
     defaultValue?: string;
     datalist?: DatalistElement[];
     context?: string;
@@ -169,7 +170,9 @@ declare type OptionsManagerInitParams = {
     json?: JSONObject;
 };
 
-export declare type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[] | number[] | string[];
+export declare type OptionsManagerOptionType = 'array' | 'boolean' | 'color' | 'integer' | 'json' | 'list' | 'map' | 'number' | 'range' | 'shortcut' | 'string' | 'ternary' | 'vec2' | 'vec3';
+
+export declare type OptionValue = string | number | boolean | bigint | OptionMap | null | undefined | vec2 | string[] | number[] | string[] | JSONObject | JSONArray;
 
 export declare abstract class Page<T = any> {
     readonly path: string;

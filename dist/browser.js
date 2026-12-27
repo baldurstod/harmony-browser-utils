@@ -7452,13 +7452,13 @@ class OptionsManager {
             return;
         }
         const name = option.name.toLowerCase();
-        const type = option.type;
+        const type = option.type /*TODO; check value*/;
         const defaultValue = option.default;
         const datalist = option.datalist;
         const editable = option.editable;
         const context = option.context;
         const protec = option.protected;
-        const dv = this.#defaultValues.get(name) || { name: '', editable: true, type: '' };
+        const dv = this.#defaultValues.get(name) || { name: '', editable: true, type: 'string' };
         this.#defaultValues.set(name, dv);
         dv.name = name;
         if (type !== undefined) {
@@ -7769,7 +7769,7 @@ class OptionsManager {
         return htmlRow;
     }
     static #populateMapOptionRow(option) {
-        const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan="3">${option.name}</td>` });
+        const htmlRow = createElement('tbody', { innerHTML: `<td></td><td colspan='3'>${option.name}</td>` });
         const userValue = this.getItem(option.name);
         if (userValue && typeof userValue === 'object') {
             for (const key in userValue) {
@@ -7887,14 +7887,16 @@ class OptionsManager {
                     }
                 });
                 break;
-            case 'object':
-                htmlElement = createElement('input', {
-                    value: JSON.stringify(value),
-                    events: {
-                        change: (event) => { this.setItem(optionName, JSON.parse(event.target.value)); showHideResetButton(); }
-                    }
-                });
-                break;
+            /*
+        case 'object':
+            htmlElement = createElement('input', {
+                value: JSON.stringify(value),
+                events: {
+                    change: (event: Event) => { this.setItem(optionName, JSON.parse((event.target as HTMLInputElement).value) as OptionValue); showHideResetButton(); }
+                }
+            });
+            break;
+            */
             case 'boolean':
                 htmlElement = createElement('input', {
                     type: 'checkbox',
@@ -7999,6 +8001,7 @@ class OptionsManager {
             case 'string':
             case 'color':
             default:
+                errorOnce('Unsupported option type: ' + option.type);
                 htmlElement = createElement('input', {
                     value: value,
                     events: {
