@@ -8,6 +8,13 @@ function saveFile(file) {
     link.setAttribute('download', file.name);
     link.click();
 }
+/**
+ * Clean the filename: turn into lower case, turn space into underscore, remove every character outside [a-z0-9_.]
+ * @param filename The filename to clean
+ */
+function cleanFileName(filename) {
+    return filename.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s/g, '_').replace(/[^a-z0-9_.]/g, '');
+}
 
 async function readFileAsText(file) {
     let readPromiseResolve;
@@ -1782,4 +1789,4 @@ function supportsPopover() {
     return Object.prototype.hasOwnProperty.call(HTMLElement, 'popover');
 }
 
-export { BadPagePathError, EntryType, ExistingPathError, Notification, NotificationEvents, NotificationType, NotificationsPlacement, OptionsManager, OptionsManagerEvents, Page, PersistentStorage, SEPARATOR, ShortcutHandler, SinglePageApplication, UnknownPageError, addNotification, addNotificationEventListener, addNotificationI18n, canvasToBlobPromise, closeNotification, getQueryParams, loadScript, loadScripts, readFileAsText, saveFile, setNotificationsPlacement, supportsPopover, writeBlobToClipboard };
+export { BadPagePathError, EntryType, ExistingPathError, Notification, NotificationEvents, NotificationType, NotificationsPlacement, OptionsManager, OptionsManagerEvents, Page, PersistentStorage, SEPARATOR, ShortcutHandler, SinglePageApplication, UnknownPageError, addNotification, addNotificationEventListener, addNotificationI18n, canvasToBlobPromise, cleanFileName, closeNotification, getQueryParams, loadScript, loadScripts, readFileAsText, saveFile, setNotificationsPlacement, supportsPopover, writeBlobToClipboard };

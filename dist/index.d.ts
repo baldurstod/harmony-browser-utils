@@ -37,6 +37,12 @@ export declare const BadPagePathError: Error;
  */
 export declare function canvasToBlobPromise(canvas: HTMLCanvasElement, type?: string, quality?: number): Promise<Blob | null>;
 
+/**
+ * Clean the filename: turn into lower case, turn space into underscore, remove every character outside [a-z0-9_.]
+ * @param filename The filename to clean
+ */
+export declare function cleanFileName(filename: string): string;
+
 export declare function closeNotification(notification: Notification_2 | NotificationId): void;
 
 export declare type DatalistElement = string | number | [string, string];
